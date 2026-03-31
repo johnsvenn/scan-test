@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BinaryEye PoC</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -14,14 +14,14 @@
         }
 
         :root {
-            --bg:        #0e0e0e;
-            --surface:   #1a1a1a;
-            --border:    #2e2e2e;
-            --accent:    #00e5a0;
-            --accent-dim:#00b57e;
+            --bg:        #fff;
+            --surface:   #eee;
+            --border:    #ccc;
+            --accent:    #333;
+            --accent-dim:#444;
             --text:      #e8e8e8;
             --muted:     #666;
-            --font:      'JetBrains Mono', monospace;
+            --font:      'Roboto', 'sans-serif';
         }
 
         body {
@@ -35,18 +35,7 @@
             padding: 1.5rem;
         }
 
-        /* Subtle grid background. */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image:
-                linear-gradient(var(--border) 1px, transparent 1px),
-                linear-gradient(90deg, var(--border) 1px, transparent 1px);
-            background-size: 40px 40px;
-            opacity: 0.35;
-            pointer-events: none;
-        }
+        
 
         .card {
             position: relative;
@@ -75,9 +64,6 @@
 
         .label {
             font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
             color: var(--accent);
             margin-bottom: 0.4rem;
         }
@@ -85,15 +71,12 @@
         h1 {
             font-size: 1.1rem;
             font-weight: 600;
-            color: var(--text);
+            color: var(--accent);
             letter-spacing: -0.01em;
         }
 
         .field-label {
             font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
             color: var(--muted);
             margin-bottom: 0.5rem;
             display: block;
@@ -134,7 +117,7 @@
 
         .btn-scan {
             background: var(--accent);
-            color: #0e0e0e;
+            color: var(--text);
             border: none;
             border-radius: 3px;
             font-family: var(--font);
@@ -190,8 +173,11 @@
 
 <div class="card" id="card">
     <div class="header">
-        <p class="label">Proof of concept</p>
-        <h1>BinaryEye Scanner</h1>
+        <h1>Android website scan test</h1>
+        <p>&nbsp;</p>
+        <p class="label">Install BinaryEye <a
+                href="https://play.google.com/store/apps/details?id=de.markusfisch.android.binaryeye">https://play.google.com/store/apps/details?id=de.markusfisch.android.binaryeye</a>
+        </p>
     </div>
 
     <label class="field-label" for="result">Scanned result</label>
@@ -206,6 +192,7 @@
     </div>
 
     <p class="status" id="status">Ready.</p>
+    
 </div>
 
 <script>
