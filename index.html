@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BinaryEye PoC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg:        #0e0e0e;
+            --surface:   #1a1a1a;
+            --border:    #2e2e2e;
+            --accent:    #00e5a0;
+            --accent-dim:#00b57e;
+            --text:      #e8e8e8;
+            --muted:     #666;
+            --font:      'JetBrains Mono', monospace;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* Subtle grid background. */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 0 60px rgba(0, 229, 160, 0.04);
+        }
+
+        /* Accent top bar. */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 4px 4px 0 0;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.4rem;
+        }
+
+        h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .field-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: stretch;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 0.85rem;
+            padding: 0.65rem 0.8rem;
+            outline: none;
+            transition: border-color 0.15s;
+            min-width: 0;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        input[type="text"].populated {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--muted);
+        }
+
+        .btn-scan {
+            background: var(--accent);
+            color: #0e0e0e;
+            border: none;
+            border-radius: 3px;
+            font-family: var(--font);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.65rem 1.1rem;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-scan:hover {
+            background: var(--accent-dim);
+        }
+
+        .btn-scan:active {
+            transform: scale(0.97);
+        }
+
+        .status {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            min-height: 1rem;
+            transition: color 0.3s;
+        }
+
+        .status.success {
+            color: var(--accent);
+        }
+
+        .status.waiting {
+            color: #f0a500;
+        }
+
+        /* Flash animation on successful scan. */
+        @keyframes flash-border {
+            0%   { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.5); }
+            50%  { box-shadow: 0 0 0 6px rgba(0, 229, 160, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0); }
+        }
+
+        .flash {
+            animation: flash-border 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="card">
+    <div class="header">
+        <p class="label">Proof of concept</p>
+        <h1>BinaryEye Scanner</h1>
+    </div>
+
+    <label class="field-label" for="result">Scanned result</label>
+    <div class="input-row">
+        <input
+            type="text"
+            id="result"
+            placeholder="No result yet..."
+            readonly
+        />
+        <button class="btn-scan" id="scanBtn">Scan</button>
+    </div>
+
+    <p class="status" id="status">Ready.</p>
+</div>
+
+<script>
+    const resultInput = document.getElementById('result');
+    const statusEl    = document.getElementById('status');
+    const scanBtn     = document.getElementById('scanBtn');
+    const card        = document.getElementById('card');
+
+    /**
+     * Build the BinaryEye deep link using the current page origin and path
+     * as the return URL, injecting {RESULT} as the placeholder that
+     * BinaryEye will replace with the scanned value.
+     */
+    function buildScanUrl() {
+        const returnUrl = `${window.location.origin}${window.location.pathname}?code={RESULT}`;
+        return `http://markusfisch.de/BinaryEye?ret=${encodeURIComponent(returnUrl)}`;
+    }
+
+    /**
+     * Check for a scanned result in the URL query parameters on page load.
+     * BinaryEye redirects back here with ?code=<scanned_value>.
+     */
+    function checkForResult() {
+        const params = new URLSearchParams(window.location.search);
+        const code   = params.get('code');
+
+        if (code) {
+            resultInput.value = code;
+            resultInput.classList.add('populated');
+            setStatus('success', `Scan received.`);
+            card.classList.add('flash');
+
+            // Clean the query string from the URL without a page reload.
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, '', cleanUrl);
+        }
+    }
+
+    function setStatus(type, message) {
+        statusEl.textContent = message;
+        statusEl.className   = `status ${type}`;
+    }
+
+    scanBtn.addEventListener('click', () => {
+        setStatus('waiting', 'Opening BinaryEye...');
+        window.location.href = buildScanUrl();
+    });
+
+    checkForResult();
+</script>
+
+</body>
+</html>
